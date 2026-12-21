@@ -1,0 +1,36 @@
+Fractal Space Core 0.3.0 — verified with OpenJDK 21
+
+Command:
+  ./tools/run-core-v03-tests.sh
+
+Result:
+  CORE 0.3 TESTS PASSED
+  Vertices=8796 Triangles=16964 MoveX=6.34978 Collision=true Steps=242
+
+Standalone mesh demo:
+  grid = 41 x 41 x 41 (68,921 field samples)
+  internal bounds = u[-9,9], v[-9,9], depth[0,48]
+  vertices = 39,912
+  triangles = 78,286
+  sampling + mesh extraction = 816 ms in this environment
+  files = OBJ + MTL + PNG preview + preview data binary
+
+Collision demo:
+  start capsule center = (8,0,0)
+  attempted displacement = (-8,0,0)
+  radius = 0.15; half segment = 0.20
+  final x = 6.34978
+  collision = true
+  safety iteration cap reached = false
+
+Verified:
+- analytic ZoomChart Jacobian agrees with a central finite difference;
+- Frobenius Jacobian bound dominates a tested unit direction;
+- marching-tetrahedra mesh has finite vertices/normals and non-empty triangles;
+- OBJ/MTL export writes actual files;
+- swept capsule collides with the same Mandelbulb field and does not enter the solid test point.
+
+Not verified:
+- Fabric mod compilation or in-game renderer/physics hook;
+- exact SDF correctness (the Mandelbulb DE remains approximate);
+- full-world 1000^3 performance.

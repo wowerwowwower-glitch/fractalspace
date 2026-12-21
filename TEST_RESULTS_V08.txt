@@ -1,0 +1,65 @@
+Fractal Space 0.8.0 — test record
+
+Environment used for preparation-side tests:
+- OpenJDK 21.0.12.1 (Debian container)
+- Mesa 25.0.7 software OpenGL / EGL surfaceless context
+- OpenGL 4.5 Core, GLSL 4.50 runtime compiling #version 150 shaders
+- Python 3 + Pillow
+
+Java world geometry / collision tests (`./tools/run-v08-tests.sh`):
+- FRACTAL_VOLUME_FRAME=PASS
+- ANCHOR_TO_VOLUME_PLACEMENT=PASS
+- WORLD_SPACE_SCALE=PASS (0.25x, 1x, 2x, 4x)
+- RIGHT_HANDED_FRAME_VALIDATION=PASS
+- INTERIOR_TEST_ORIGIN_IS_NON_ESCAPED=PASS
+- CAPSULE_FREE_APPROACH=PASS
+- CAPSULE_SWEEP_HITS_MANDELBULB=PASS
+- NO_TUNNELLING_ON_NORMAL_SWEEP=PASS
+- CONTACT_NORMAL_POINTS_TO_FREE_SIDE=PASS
+- TANGENTIAL_SLIDE=PASS
+- REVERSE_EXIT=PASS
+- TICK_SAMPLE_COUNT=19680 over 40 tick-sized sweeps near the volume
+- TICK_SWEEP_40X_MS=10.450 in this container; not representative of Ryzen 5 3500U FPS
+
+GLSL / depth test (actual fractalspace_volume.fsh and fractalspace_world.vsh):
+- WORLD_VOLUME_GLSL_COMPILE=PASS
+- WORLD_VOLUME_GLSL_LINK=PASS
+- Test target 384x256
+- Depth-tested synthetic opaque blocker remains visible: WORLD_BLOCK_OCCLUSION_PIXELS=29440
+- Fractal depth pixels: 60369; depth range [0.92000002, 0.99351197]
+- Background/discard pixels: 37935
+- Far-depth overlay test confirms fractal depth prevents farther pixels overwriting it
+- Interior-view raymarch smoke: camera starts at a CPU-verified non-escaped point (0, 0.267, 0.82), uses LOW budget (84 steps), and hits its inner-facing escape boundary (33,700 depth pixels): PASS
+- Clean render without blocker: 33700 depth-hit pixels
+- Additional 768x512 render: 134740 depth-hit pixels; clean full-resolution preview saved as `artifacts/world-volume-preview-768x512.png`.
+- Additional interior view at 768x512 saved as `artifacts/world-volume-inside-preview-768x512.png`.
+
+Static Fabric project validation:
+- MOD_DESCRIPTOR=PASS
+- FABRIC_MIXIN_CONFIG=PASS
+- ANCHOR_REGISTRY_KEYS=PASS
+- ANCHOR_REMOVAL_LIFECYCLE=PASS
+- WORLD_SPACE_VOLUME_FRAME=PASS
+- CAPSULE_COLLISION_HOOK=PASS
+- COLLISION_CONTACT_FLAGS=PASS
+- COLLISION_ENDPOINT_AND_RECOVERY_GUARDS=PASS
+- RENDERER_FAILURE_LIFECYCLE=PASS
+- WORLD_DEPTH_SHADER=PASS
+- ANCHOR_CUSTOM_TEXTURE=PASS
+- ARCH_BUILD_TOOLS=PASS
+- FRACTAL_SPACE_0_8_TESTS=PASS
+
+Historical regressions:
+- Core 0.1: PASS
+- Core 0.2: PASS
+- Core 0.3: PASS
+- Core 0.4: PASS
+- The full deep reference-atlas test suite from 0.5 was not rerun in this pass; 0.5 sources and artifacts are included unchanged.
+
+Not verified here:
+- No Gradle executable or Maven network access was available in this preparation environment. Therefore the Fabric Java sources were not compiled/remapped into an installable JAR here.
+- No Minecraft 1.21.11 game client was launched in this environment.
+- No performance measurement on the user's Radeon Vega 8 / Ryzen 5 3500U was made.
+
+Interpretation:
+This build contains real world-space fractal rendering with main framebuffer depth writes and a local-player collision mixin. EGL depth verification uses a synthetic opaque blocker, not a Minecraft block entity/world in a running client. Runtime integration still requires the user's Arch Gradle build and Minecraft play test.

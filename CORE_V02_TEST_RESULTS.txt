@@ -1,0 +1,6 @@
+CORE 0.2 TESTS PASSED
+Scale d=0: 0.120000000 | d=192: 0.00219787667 | zoom: 5.771 octaves
+Sample at focus: escaped=false, iterations=80, DE=0.00000000
+Disk section cache write/read + CRC32: PASSED
+Actual section (0,0,0): 299 / 4096 occupied voxels; compressed size 248 bytes
+Zoom atlas: artifacts/mandelbulb-zoom-atlas.png

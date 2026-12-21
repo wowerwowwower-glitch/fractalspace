@@ -1,0 +1,30 @@
+Fractal Space 0.7.1 patch verification
+=====================================
+
+USER-REPORTED 0.7.0 FAILURE
+- Gradle build: BUILD SUCCESSFUL.
+- Minecraft 1.21.11 runClient: crashed in FractalBlocks.<clinit>.
+- Root cause from stack trace: BlockBehaviour.Properties.effectiveDrops -> Block id not set.
+
+PATCH
+- Block ResourceKey declared before Block construction.
+- BlockBehaviour.Properties.setId(FRACTAL_ANCHOR_KEY) applied before new Block.
+- Item ResourceKey declared before BlockItem construction.
+- Item.Properties.setId(FRACTAL_ANCHOR_ITEM_KEY) applied before new BlockItem.
+- Same ResourceKeys passed to Registry.register.
+
+LOCAL TESTS
+- BoundaryZoomChartSelfTest: PASS.
+- RadialChartMovementSelfTest: PASS.
+- CurvedChartRaySelfTest: PASS.
+- GLSL compile/link Full Mandelbulb: PASS.
+- GLSL compile/link Boundary Chart outside: PASS.
+- GLSL compile/link Boundary Chart inside: PASS.
+- Rendering smoke tests and non-empty-frame validation: PASS.
+- Static project validation: PASS.
+- Block and item registry key validation: PASS.
+- Final marker: FRACTAL_SPACE_0_7_TESTS=PASS.
+
+NOT RUN
+- Gradle build 0.7.1 and actual Minecraft client launch: Gradle is unavailable in this preparation environment.
+- User should run ./tools/build-arch.sh and ./tools/run-client-arch.sh on Arch Linux.

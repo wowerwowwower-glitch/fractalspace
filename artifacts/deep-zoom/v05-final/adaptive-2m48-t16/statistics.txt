@@ -1,0 +1,7 @@
+Accepted tiles: 390
+Split events: 126
+Maximum subdivision depth: 3
+Reference orbits built (including rejected parent tiles): 516
+Total reference steps built: 117216
+Rebased pixel checks: 126
+Maximum accepted reference length: 600

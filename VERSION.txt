@@ -1,0 +1,7 @@
+Fractal Space 0.8.0
+Minecraft Java 1.21.11
+Java 21
+Fabric Loader 0.18.5
+Fabric API 0.141.7+1.21.11
+Fabric Loom 1.14.10
+Gradle >= 9.2.1

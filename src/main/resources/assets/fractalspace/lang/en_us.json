@@ -1,0 +1,9 @@
+{
+  "block.fractalspace.fractal_anchor": "Fractal Anchor",
+  "key.category.fractalspace.controls": "Fractal Space",
+  "key.fractalspace.toggle_view": "Toggle fractal volume",
+  "key.fractalspace.zoom_in": "Increase physical fractal size",
+  "key.fractalspace.zoom_out": "Decrease physical fractal size",
+  "key.fractalspace.quality": "Cycle fractal render quality",
+  "item.fractalspace.fractal_anchor": "Fractal Anchor"
+}

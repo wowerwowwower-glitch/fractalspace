@@ -1,0 +1,41 @@
+Fractal Space 0.4.0 — test report
+Java: OpenJDK 21.0.12
+
+Legacy regression tests:
+- CORE TESTS PASSED
+- CORE 0.2 TESTS PASSED
+- CORE 0.3 TESTS PASSED
+
+0.4 tests:
+- double-double cancellation recovery: PASS
+- double-double product and sqrt residual: PASS
+- sin/cos identity over 9 test angles: PASS
+- atan2 quadrant/round-trip check: PASS
+- DeepZoomState coordinate retention at scale 2^-90: PASS
+- logarithmic scale update: PASS
+- ordinary/double-double escape classification agreement: PASS
+- ordinary/double-double escape iteration agreement: PASS
+- 1e-30 input perturbation retained after 20 Mandelbulb iterations: PASS
+- Mandelbulb origin remains bounded in DD evaluator: PASS
+- ZoomChart CPU raymarch smoke test: PASS
+- Direct surface raymarch image generation: PASS
+- Direct surface raymarch detects silhouette: PASS
+
+Final test output:
+CORE 0.4 TESTS PASSED
+
+Reference render:
+Command: ./tools/run-raymarch-demo.sh 720 480 artifacts/raymarch/mandelbulb-surface-hd.png
+Dimensions: 720x480
+Rays: 345600
+Hits: 116921
+Hit ratio: 0.338
+Average ray steps: 39.63
+Capped rays: 6
+Elapsed time in this container: 4.416 s
+
+Notes:
+- Java CPU tests were executed.
+- GLSL files were packaged as resources but were not compiled by glslangValidator/shaderc in this environment.
+- No Fabric client render pipeline was built or launched.
+- The 0.4 core/demo JARs are not installable Minecraft mods.

@@ -1,0 +1,50 @@
+Fractal Space 0.6.0 — verification results
+==========================================
+
+Environment
+-----------
+- OpenJDK 21.0.12.1
+- Mesa 25.0.7-2, surfaceless EGL 1.5
+- OpenGL 3.2 Core Profile
+- GLSL 1.50
+
+Mathematical regression suites
+------------------------------
+- 0.1 core tests: PASS
+- 0.2 core tests: PASS
+- 0.3 core tests: PASS
+- 0.4 core tests: PASS
+- 0.5 core tests: PASS
+Command: ./tools/run-all-core-tests.sh
+
+GLSL compile/link and draw tests
+--------------------------------
+- Full Mandelbulb mode, 640x420: GLSL_COMPILE PASS, GLSL_LINK PASS, RENDER PASS
+- Boundary Zoom mode, 640x420: GLSL_COMPILE PASS, GLSL_LINK PASS, RENDER PASS
+- Full Mandelbulb LOW profile, 320x210: GLSL_COMPILE PASS, GLSL_LINK PASS, RENDER PASS
+Command: ./tools/run-v06-render-tests.sh
+
+Preview sanity checks
+---------------------
+- minecraft-full-mandelbulb-preview.png: 640x420; 6,673 unique RGB colors; non-background coverage 0.670: PASS
+- minecraft-boundary-zoom-preview.png: 640x420; 7,342 unique RGB colors; non-background coverage 0.864: PASS
+- minecraft-full-mandelbulb-low-preview.png: 320x210; 2,282 unique RGB colors; non-background coverage 0.625: PASS
+- Full object and boundary zoom outputs differ: PASS
+
+Fabric project static checks
+----------------------------
+- fabric.mod.json parse: PASS
+- Main and client entrypoint declarations: PASS
+- Minecraft 1.21.11 / Java 21 metadata: PASS
+- END_MAIN render hook and shader resources: PASS
+- Client key mappings and EN/RU translations: PASS
+- Fabric Maven dependency repository: PASS
+
+Not verified in this environment
+--------------------------------
+- Gradle 9.2+ is not installed and network access to Gradle/Fabric Maven is unavailable.
+- Consequently the Fabric project was not Gradle-compiled and no installable mod JAR was produced.
+- Minecraft 1.21.11 was not launched; the render callback was not exercised in the game client.
+- GLSL was executed on Mesa software OpenGL, not on Radeon Vega 8.
+- GPU timing/FPS on Ryzen 5 3500U + Vega 8 is not measured.
+- The in-game render mode is an opaque full-screen replacement pass, not depth-aware world composition.

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "fractalspace:block/fractal_anchor"
+    }
+  }
+}

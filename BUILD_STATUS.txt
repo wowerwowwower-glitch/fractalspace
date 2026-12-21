@@ -1,0 +1,40 @@
+Fractal Space 0.8.0 — build and verification status
+
+Implemented in source:
+- World-space finite FractalVolume with an orthonormal right-handed frame.
+- Anchor crossing creates a persistent volume positioned in front of the anchor in the captured facing direction.
+- Main-world raymarch pass uses world-space camera coordinates, finite volume bounds, fragment discard on misses and gl_FragDepth writes.
+- Render pass draws into the main framebuffer and uses its physical target dimensions.
+- Capsule collision adapter modifies the local player's Entity.move displacement and updates collision/ground flags after the move.
+- Collision solver uses the same Power-8, 18-iteration escape-time Mandelbulb field, adaptive DE step hint, strict world-space step cap, endpoint test, bisection, penetration recovery and tangent slide.
+- Capsule boundary is sampled at seven heights and sixteen azimuths.
+- If initial penetration recovery cannot establish a free position, requested movement is not applied (fail closed).
+- Anchor removal, dimension change and world close clear active volume state.
+- Replacing/re-entering an anchor can create a new world volume.
+- If a render error occurs, the same anchor is suppressed to prevent retry/log spam each tick.
+- Physical object scale is adjustable between 0.25x and 4x.
+
+Checks performed in this preparation environment:
+- `./tools/run-v08-tests.sh`: PASS.
+- World-space frame and anchor placement tests: PASS.
+- Capsule collision sweep, endpoint guard, normal, no-tunnelling, tangential slide and reverse movement tests: PASS.
+- 40 tick-sized sweeps near the volume performed 19,680 Mandelbulb field samples in 15.110 ms in this environment (not a benchmark of the user's Ryzen 5 3500U).
+- Actual volume GLSL compiles and links in Mesa EGL OpenGL; depth writes verified.
+- An additional interior-camera EGL render starts within the filled set and marches to an internal-facing escape boundary: PASS.
+- Synthetic opaque world-block occluder prevents behind-block Mandelbulb pixels from overwriting nearer depth: PASS.
+- Clean world-volume EGL render: PASS.
+- Additional 768x512 clean preview: 134,740 depth-hit pixels; shader compiled/linked and drew successfully.
+- Static Fabric descriptor, mixin, registry, model, texture, renderer, collision and build-script validation: PASS.
+- Historical core regressions 0.1, 0.2, 0.3 and 0.4: PASS.
+
+Not verified in this preparation environment:
+- No Gradle executable or Maven network access is available here; Fabric Java compilation/remap and game launch have not been performed for 0.8.0.
+- The target Minecraft 1.21.11 client has not been launched here.
+- Vega 8 runtime FPS / driver behavior has not been measured.
+
+Important limitations:
+- This is a finite world-space Mandelbulb object, not an infinite recursive dimension.
+- Live shader uses conventional float and does not consume 0.5 perturbation/reference-orbit data yet.
+- Local-player capsule collision is an approximation from discrete surface samples and DE stepping, not an exact SDF solver.
+- Gravity remains world vertical; arbitrary curved-space geodesics are not implemented.
+- Multiplayer/server synchronization and streaming 1000^3 world are not implemented.

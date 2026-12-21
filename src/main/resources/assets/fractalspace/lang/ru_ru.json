@@ -1,0 +1,9 @@
+{
+  "block.fractalspace.fractal_anchor": "Фрактальный якорь",
+  "key.category.fractalspace.controls": "Fractal Space",
+  "key.fractalspace.toggle_view": "Включить/выключить объём фрактала",
+  "key.fractalspace.zoom_in": "Увеличить физический размер фрактала",
+  "key.fractalspace.zoom_out": "Уменьшить физический размер фрактала",
+  "key.fractalspace.quality": "Сменить качество фрактального рендера",
+  "item.fractalspace.fractal_anchor": "Якорь фрактала"
+}

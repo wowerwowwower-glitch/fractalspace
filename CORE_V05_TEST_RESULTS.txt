@@ -1,0 +1,52 @@
+Fractal Space 0.5.0 — verified test and artifact summary
+Runtime: OpenJDK 21.0.12.1
+
+REGRESSION TESTS
+- Core 0.1: CORE TESTS PASSED
+- Core 0.2: CORE 0.2 TESTS PASSED
+- Core 0.3: CORE 0.3 TESTS PASSED
+- Core 0.4: CORE 0.4 TESTS PASSED
+- Core 0.5: CORE 0.5 TESTS PASSED
+
+0.5 SELF-TEST COVERAGE
+- High-precision power-8 reference orbit and terminal escape iteration.
+- Analytic Cartesian Jacobian against central finite differences.
+- Nonlinear perturbation against direct double-double evaluation.
+- Deterministic 8x8 parameter grid at span 2^-48; within-budget samples match escape state and iteration, out-of-budget samples request rebase.
+- Explicit perturbation-budget overflow and small-coordinate perturbation preservation.
+- .fso serialization round-trip and CRC corruption detection.
+- .fsg RGBA32F high/low payload layout, residual-preserving split and CRC.
+- Adaptive atlas full pixel coverage and paired .fso/.fsg export.
+- Static GLSL contract checks: version, slice planes, high/low reference centre, rebase sentinel and terminal-reference check.
+- CPU deep-zoom output variation and escape iteration range.
+
+GENERATED 0.5 RESULTS
+1) CPU single-reference slice
+   Image: artifacts/deep-zoom/v05-final/deep-zoom-cpu-2m48.png
+   Resolution: 64x48; parameter span: 2^-48; plane: YZ
+   Pixels: 3072; escaped: 3072; bounded: 0
+   Perturbation attempts: 3072; direct double-double rebases: 1233
+   Average escape iteration: 205.4466; range: 178..554
+
+2) Adaptive reference atlas
+   Directory: artifacts/deep-zoom/v05-final/adaptive-2m48-t16
+   Resolution: 32x24; parameter span: 2^-48; plane: YZ
+   Accepted tiles: 390; split events: 126; maximum depth: 3
+   Orbits built including rejected parents: 516
+   Total reference steps built: 117216
+   Accepted tile distribution: 340 x 1x1; 39 x 2x2; 9 x 4x4; 2 x 8x8
+   FSO files read and CRC checked: 390
+   FSG payloads independently checked for header/version/CRC: 390
+
+3) Deeper control atlas
+   Directory: artifacts/deep-zoom/v05-final/deep-zoom-2m64-preview
+   Resolution: 32x24; parameter span: 2^-64; plane: YZ
+   Accepted tiles: 714; split events: 222; max depth: 2
+   Orbits built including rejected parents: 936
+   Total reference steps built: 286778
+
+LIMITATIONS
+- The CPU renderer is a 2-D parameter-slice validator, not a 3-D in-world Mandelbulb raymarcher.
+- The CPU perturbation path is correctness-first and uses full double-double map evaluation for delta updates; it is not yet a high-throughput renderer.
+- The GLSL 1.50 fragment shader is source-only. It passed static contract checks, but no external GLSL compiler was available, and it was not run on a GPU/Vega 8.
+- No Fabric client render pass, OpenGL texture upload, Minecraft framebuffer/depth integration, 3-D entity physics or installable Fabric mod has been built in this milestone.

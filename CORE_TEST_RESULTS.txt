@@ -1,0 +1,8 @@
+CORE TESTS PASSED
+internal=     0.0 | chart=  0.000000/24 | radial_scale=1.00000
+internal=     1.0 | chart=  0.999133/24 | radial_scale=0.997401
+internal=    10.0 | chart=  9.230769/24 | radial_scale=0.786527
+internal=    24.0 | chart= 16.970563/24 | radial_scale=0.353553
+internal=   100.0 | chart= 23.337295/24 | radial_scale=0.0127102
+internal=  1000.0 | chart= 23.993091/24 | radial_scale=1.38121e-05
+internal= 10000.0 | chart= 23.999931/24 | radial_scale=1.38239e-08
