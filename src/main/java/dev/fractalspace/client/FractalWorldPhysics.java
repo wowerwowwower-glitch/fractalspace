@@ -19,6 +19,9 @@ public final class FractalWorldPhysics {
     /** Called from Entity.move HEAD, before vanilla block collision resolution. */
     public static Vec3 clipLocalPlayer(LocalPlayer player, Vec3 requested) {
         pendingContact = null;
+        // FractalPortalMoveMixin handles generated-world gravity on both the
+        // local client player and the integrated server player.
+        if (FractalRealmPhysics.active(player)) return requested;
         Minecraft client = Minecraft.getInstance();
         if (player == null || requested == null || client.player != player
                 || client.level == null || !FractalWorldRenderer.isEnabled()
@@ -53,6 +56,7 @@ public final class FractalWorldPhysics {
 
     /** Called at Entity.move TAIL so Minecraft's movement flags agree with implicit contacts. */
     public static void applyContactFlags(LocalPlayer player) {
+        if (FractalRealmPhysics.active(player)) return;
         PendingContact state = pendingContact;
         pendingContact = null;
         if (player == null || state == null || !state.collided) return;

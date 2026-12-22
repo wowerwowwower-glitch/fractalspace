@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "fractalspace:block/fractal_anchor"
-    }
+    "facing=north": { "model": "fractalspace:block/fractal_anchor" },
+    "facing=east": { "model": "fractalspace:block/fractal_anchor", "y": 90 },
+    "facing=south": { "model": "fractalspace:block/fractal_anchor", "y": 180 },
+    "facing=west": { "model": "fractalspace:block/fractal_anchor", "y": 270 }
   }
 }

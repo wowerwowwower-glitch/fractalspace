@@ -1,5 +1,7 @@
 {
+  "generator.fractalspace.fractal_realm": "Fractal Realm (1000³ Mandelbulb)",
   "block.fractalspace.fractal_anchor": "Fractal Anchor",
+  "block.fractalspace.fractal_space": "Mandelbulb Space",
   "key.category.fractalspace.controls": "Fractal Space",
   "key.fractalspace.toggle_view": "Toggle fractal volume",
   "key.fractalspace.zoom_in": "Increase physical fractal size",

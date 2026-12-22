@@ -328,6 +328,7 @@ public final class FractalWorldRenderer {
     }
 
     private static Vec3d toCore(Vector3f v) { return new Vec3d(v.x, v.y, v.z); }
+    private static Vec3d toCore(Vec3 v) { return new Vec3d(v.x, v.y, v.z); }
 
     private record Quality(String name, int steps, int iterations, float stepSafety) {}
 }

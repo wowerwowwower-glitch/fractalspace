@@ -18,6 +18,11 @@ public final class WorldFractalCollider {
     private static final int RING_SAMPLES = 16;
     private static final int MAX_SWEEP_STEPS = 128;
     private static final int BISECTION_STEPS = 14;
+    /** A spherical free chamber joined to the +local-Z entrance by a carved capsule. */
+    public static final double CHAMBER_RADIUS = 0.72;
+    public static final double TUNNEL_RADIUS = 0.44;
+    private static final double TUNNEL_START_Z = 0.10;
+    private static final double TUNNEL_END_Z = 2.10;
 
     private final FractalVolume volume;
     private final double sizeFactor;
@@ -177,12 +182,20 @@ public final class WorldFractalCollider {
     private Clearance capsuleClearance(Vec3d feet, double radius, double height) {
         // A vertical capsule is a cylinder between its cap centres plus two hemispheres.
         // Sample the true radial profile at seven heights, not points on its centreline.
-        double[] ys = {0.0, radius * 0.5, radius, height * 0.5, height - radius, height - radius * 0.5, height};
         double minimum = Double.POSITIVE_INFINITY;
         Vec3d worst = null;
         int samples = 0;
         double halfR = radius * radius;
-        for (double y : ys) {
+        for (int yi = 0; yi < 7; yi++) {
+            double y = switch (yi) {
+                case 0 -> 0.0;
+                case 1 -> radius * 0.5;
+                case 2 -> radius;
+                case 3 -> height * 0.5;
+                case 4 -> height - radius;
+                case 5 -> height - radius * 0.5;
+                default -> height;
+            };
             double radial;
             if (y < radius) {
                 double dy = radius - y;
@@ -231,7 +244,17 @@ public final class WorldFractalCollider {
         Vec3d p = volume.toParameter(world, sizeFactor);
         if (p.lengthSquared() > volume.boundRadius() * volume.boundRadius()) return Double.POSITIVE_INFINITY;
         Mandelbulb.Sample sample = Mandelbulb.sample(p, POWER, FIELD_ITERATIONS, BAILOUT);
-        if (!sample.escaped()) return -skin;
+        double cavityDistance = cavityDistance(p);
+        if (cavityDistance < 0.0) {
+            // The carved free region overrides bulb membership and its exterior DE
+            // on both sides of the escape boundary, keeping the rendered opening open.
+            return -cavityDistance * volume.effectiveRadius(sizeFactor) - skin;
+        }
+        if (!sample.escaped()) {
+            // Occupied is negative. The cavity is a smooth union of a sphere and
+            // a capsule, subtracted from the Mandelbulb membership set.
+            return -skin;
+        }
         // Surface samples already lie on the player's capsule hull: do not subtract its radius again.
         return sample.distanceEstimate() * volume.effectiveRadius(sizeFactor) * 0.55 - skin;
     }
@@ -253,6 +276,23 @@ public final class WorldFractalCollider {
 
     private double signedPotential(Vec3d p) {
         if (p.lengthSquared() > volume.boundRadius() * volume.boundRadius()) return 0.0;
-        return Mandelbulb.sample(p, POWER, FIELD_ITERATIONS, BAILOUT).smoothIterations();
+        Mandelbulb.Sample sample = Mandelbulb.sample(p, POWER, FIELD_ITERATIONS, BAILOUT);
+        if (!sample.escaped()) {
+            double cavity = cavityDistance(p);
+            if (cavity < 0.08) return cavity;
+            return 1.0;
+        }
+        return sample.smoothIterations();
+    }
+
+    /** Signed distance to the union of the chamber sphere and entrance capsule. */
+    public static double cavityDistance(Vec3d p) {
+        double chamber = p.length() - CHAMBER_RADIUS;
+        double z = Math.max(TUNNEL_START_Z, Math.min(TUNNEL_END_Z, p.z()));
+        double dx = p.x();
+        double dy = p.y();
+        double dz = p.z() - z;
+        double tunnel = Math.sqrt(dx * dx + dy * dy + dz * dz) - TUNNEL_RADIUS;
+        return Math.min(chamber, tunnel);
     }
 }

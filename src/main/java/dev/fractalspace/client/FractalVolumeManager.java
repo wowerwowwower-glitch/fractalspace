@@ -3,10 +3,12 @@ package dev.fractalspace.client;
 import dev.fractalspace.core.FractalVolume;
 import dev.fractalspace.core.Vec3d;
 import dev.fractalspace.fabric.FractalBlocks;
+import dev.fractalspace.fabric.FractalAnchorBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /** Owns the one currently active, world-anchored Fractal Volume on this client. */
@@ -25,13 +27,15 @@ public final class FractalVolumeManager {
 
     public static boolean activate(Minecraft client, BlockPos anchor) {
         if (client.player == null || client.level == null || anchor == null) return false;
-        Vec3 look = client.player.getLookAngle().normalize();
-        Vec3 worldUp = new Vec3(0.0, 1.0, 0.0);
-        if (Math.abs(look.dot(worldUp)) > 0.985) worldUp = new Vec3(0.0, 0.0, 1.0);
-        Vec3 right = look.cross(worldUp).normalize();
-        Vec3 up = right.cross(look).normalize();
-        Vec3 frameForward = look.scale(-1.0); // right × up = backward; keep the local frame right-handed.
-        Vec3 center = Vec3.atCenterOf(anchor).add(look.scale(CENTER_OFFSET));
+        Direction facing = client.level.getBlockState(anchor).is(FractalBlocks.FRACTAL_ANCHOR)
+                ? client.level.getBlockState(anchor).getValue(FractalAnchorBlock.FACING)
+                : client.player.getDirection().getOpposite();
+        Vec3 frameForward = new Vec3(facing.getStepX(), 0, facing.getStepZ());
+        Vec3 worldUp = new Vec3(0, 1, 0);
+        Vec3 right = worldUp.cross(frameForward).normalize();
+        Vec3 up = frameForward.cross(right).normalize();
+        // The tunnel's +local-Z end points back to the oriented anchor.
+        Vec3 center = Vec3.atCenterOf(anchor).subtract(frameForward.scale(CENTER_OFFSET));
 
         volume = new FractalVolume(toCore(center), toCore(right), toCore(up), toCore(frameForward),
                 BASE_WORLD_RADIUS, BULB_BOUND_RADIUS);

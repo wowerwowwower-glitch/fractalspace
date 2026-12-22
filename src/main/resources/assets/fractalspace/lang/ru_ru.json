@@ -1,5 +1,7 @@
 {
+  "generator.fractalspace.fractal_realm": "Фрактальный мир (Мандельбульб 1000³)",
   "block.fractalspace.fractal_anchor": "Фрактальный якорь",
+  "block.fractalspace.fractal_space": "Пространство Мандельбульба",
   "key.category.fractalspace.controls": "Fractal Space",
   "key.fractalspace.toggle_view": "Включить/выключить объём фрактала",
   "key.fractalspace.zoom_in": "Увеличить физический размер фрактала",

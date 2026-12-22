@@ -21,6 +21,8 @@ const float POWER = 8.0;
 const float BAILOUT = 2.0;
 const float BOUND_RADIUS = 1.90;
 const float INSIDE_STEP = 0.006;
+const float CHAMBER_RADIUS = 0.72;
+const float TUNNEL_RADIUS = 0.44;
 
 struct FieldSample {
     float escaped;
@@ -74,7 +76,26 @@ FieldSample mandelbulb(vec3 c) {
 }
 
 float potential(vec3 p) {
-    return mandelbulb(p).smoothPotential;
+    FieldSample f = mandelbulb(p);
+    if (f.escaped < 0.5) {
+        float chamber = length(p) - CHAMBER_RADIUS;
+        float z = clamp(p.z, 0.10, 2.10);
+        float tunnel = length(p - vec3(0.0, 0.0, z)) - TUNNEL_RADIUS;
+        float cavity = min(chamber, tunnel);
+        if (cavity < 0.08) return cavity;
+    }
+    return f.smoothPotential;
+}
+
+float cavityDistance(vec3 p) {
+    float chamber = length(p) - CHAMBER_RADIUS;
+    float z = clamp(p.z, 0.10, 2.10);
+    float tunnel = length(p - vec3(0.0, 0.0, z)) - TUNNEL_RADIUS;
+    return min(chamber, tunnel);
+}
+
+bool solidAt(vec3 p, FieldSample f) {
+    return f.escaped < 0.5 && cavityDistance(p) >= 0.0;
 }
 
 vec3 estimateNormal(vec3 p, float e) {
@@ -130,7 +151,7 @@ void main() {
     if (tEnd <= 0.0) discard;
 
     FieldSample first = mandelbulb(ro + rd * t);
-    bool previousEscaped = first.escaped > 0.5;
+    bool previousSolid = solidAt(ro + rd * t, first);
     float previousT = t;
     bool hit = false;
     float hitT = t;
@@ -141,27 +162,27 @@ void main() {
         if (i >= uMaxSteps || t > tEnd) break;
         vec3 p = ro + rd * t;
         FieldSample f = mandelbulb(p);
-        bool escapedNow = f.escaped > 0.5;
+        bool solidNow = solidAt(p, f);
 
         // A change in escape classification is a real boundary crossing.
         // Refine it by bisection. This works from either side of the surface.
-        if (escapedNow != previousEscaped) {
+        if (solidNow != previousSolid) {
             float lo = previousT;
             float hi = t;
-            bool loEscaped = previousEscaped;
+            bool loSolid = previousSolid;
             for (int j = 0; j < 12; ++j) {
                 float mid = 0.5 * (lo + hi);
-                bool midEscaped = mandelbulb(ro + rd * mid).escaped > 0.5;
-                if (midEscaped == loEscaped) lo = mid; else hi = mid;
+                vec3 midPoint = ro + rd * mid;
+                FieldSample midField = mandelbulb(midPoint);
+                if (solidAt(midPoint, midField) == loSolid) lo = mid; else hi = mid;
             }
             hitT = 0.5 * (lo + hi);
-            float exteriorT = loEscaped ? lo : hi;
-            hitField = mandelbulb(ro + rd * exteriorT);
+            hitField = mandelbulb(ro + rd * hitT);
             hit = true;
             break;
         }
 
-        if (escapedNow && f.distanceEstimate < epsilon) {
+        if (!solidNow && f.escaped > 0.5 && f.distanceEstimate < epsilon) {
             hitT = t;
             hitField = f;
             hit = true;
@@ -169,8 +190,8 @@ void main() {
         }
 
         previousT = t;
-        previousEscaped = escapedNow;
-        if (escapedNow) {
+        previousSolid = solidNow;
+        if (f.escaped > 0.5) {
             float safeStep = max(f.distanceEstimate * uStepSafety, epsilon * 0.5);
             t += min(safeStep, 0.12);
         } else {

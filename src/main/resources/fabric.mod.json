@@ -3,19 +3,22 @@
   "id": "fractalspace",
   "version": "${version}",
   "name": "Fractal Space",
-  "description": "World-anchored implicit Mandelbulb volume with depth-tested raymarching and local-player collision.",
+  "description": "A selectable world preset with a block-generated power-8 Mandelbulb in a finite 1000-cubed volume.",
   "authors": [
     "Fractal Space contributors"
   ],
   "contact": {},
   "license": "MIT",
   "environment": "*",
+  "mixins": [
+    "fractalspace.mixins.json"
+  ],
   "entrypoints": {
     "main": [
       "dev.fractalspace.fabric.FractalSpaceMod"
     ],
     "client": [
-      "dev.fractalspace.fabric.FractalSpaceClient"
+      "dev.fractalspace.fabric.FractalSpaceLodClient"
     ]
   },
   "depends": {
@@ -23,8 +26,5 @@
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  },
-  "mixins": [
-    "fractalspace.mixins.json"
-  ]
+  }
 }

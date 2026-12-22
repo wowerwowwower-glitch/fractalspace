@@ -9,7 +9,7 @@ public final class WorldFractalColliderSelfTest {
                 new Vec3d(1, 0, 0), new Vec3d(0, 1, 0), new Vec3d(0, 0, 1),
                 4.2, 1.9);
         WorldFractalCollider collider = new WorldFractalCollider(volume, 1.0, 0.028, 0.08);
-        Vec3d feet = new Vec3d(0.5, 0.0, 0.5);
+        Vec3d feet = new Vec3d(2.9, 0.0, 0.5);
         double radius = 0.276;
         double height = 1.8;
 
@@ -17,6 +17,19 @@ public final class WorldFractalColliderSelfTest {
         assertVectorNear(free.displacement(), new Vec3d(0, 0, -0.25), 1e-8,
                 "player can approach the anchor's world-space fractal");
         if (free.collided() || free.iterationLimited()) throw new AssertionError("clear approach was blocked");
+
+        Vec3d entranceFeet = new Vec3d(0.5, 0.0, 0.5);
+        WorldFractalCollider.MoveResult enter = collider.moveCapsule(
+                entranceFeet, new Vec3d(0, 0, -8.8), radius, height);
+        if (enter.collided() || enter.iterationLimited()) {
+            throw new AssertionError("the carved +local-Z entrance is not continuously traversable: " + enter);
+        }
+        WorldFractalCollider.MoveResult returnThroughEntrance = collider.moveCapsule(
+                entranceFeet.add(enter.displacement()), new Vec3d(0, 0, 8.8), radius, height);
+        if (returnThroughEntrance.collided() || returnThroughEntrance.iterationLimited()) {
+            throw new AssertionError("the same carved entrance is not traversable in reverse: " + returnThroughEntrance);
+        }
+        System.out.println("CARVED_ENTRANCE_FORWARD_AND_REVERSE=PASS");
 
         WorldFractalCollider.MoveResult far = collider.moveCapsule(feet, new Vec3d(0, 0, -6.0), radius, height);
         if (!far.collided()) throw new AssertionError("player capsule passed through the implicit Mandelbulb surface");

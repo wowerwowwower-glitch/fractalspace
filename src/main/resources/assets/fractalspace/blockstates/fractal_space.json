@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "material=0": { "model": "fractalspace:block/fractal_space_0" },
+    "material=1": { "model": "fractalspace:block/fractal_space_1" },
+    "material=2": { "model": "fractalspace:block/fractal_space_2" },
+    "material=3": { "model": "fractalspace:block/fractal_space_3" },
+    "material=4": { "model": "fractalspace:block/fractal_space_4" },
+    "material=5": { "model": "fractalspace:block/fractal_space_5" }
+  }
+}

@@ -38,3 +38,16 @@ java {
     }
     withSourcesJar()
 }
+
+tasks.register('worldgenSelfTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs deterministic block-field and connected-entry checks for the Mandelbulb generator.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.fractalspace.worldgen.FractalVoxelFieldSelfTest'
+}
+
+tasks.named('test') {
+    // The repository uses an explicit JavaExec self-test instead of a JUnit suite.
+    failOnNoDiscoveredTests = false
+}
